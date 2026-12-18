@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Rose for Jubal</title>
+<meta name="claude:search" content="An animated 3D particle rose that blooms against a starry night sky, then the camera dives into the petals, which are made of the words I love you in many languages. The glowing phrase at the center reads I love you Jubal. A romantic gift page, similar to viral coded rose videos.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0414;--ink:#ffe3ef;--pink:#ff7ab8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--ink);font-family:"Playfair Display",Georgia,serif;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cap{position:fixed;top:calc(env(safe-area-inset-top,0px) + 7vh);left:0;right:0;text-align:center;font-size:clamp(18px,5vw,28px);line-height:1.25;transition:opacity 1.5s;pointer-events:none}
+#cap small{display:block;font:600 10px/1 sans-serif;letter-spacing:.35em;color:var(--pink);margin-bottom:10px}
+#cap em{font-size:1.25em;display:block}
+#txt{position:fixed;inset:0;opacity:0;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:2.2vh;
+ -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 95%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 95%)}
+.row{white-space:nowrap;font-size:clamp(14px,3.6vw,26px);width:max-content;animation:go 60s linear infinite;color:#ff9fcb}
+.row:nth-child(3n){color:#fff;opacity:.9}.row:nth-child(3n+1){color:#ff5fa8}
+.row span{margin:0 1.1em}
+@keyframes go{to{transform:translateX(-50%)}}
+#core{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(30px,10vw,64px);font-style:italic;opacity:0;pointer-events:none;
+ text-shadow:0 0 12px #ff5fa8,0 0 34px #ff2d8a,0 0 70px #ff2d8a;padding:.4em 0;background:radial-gradient(ellipse at center,rgba(10,4,20,.85) 30%,transparent 72%)}
+#again{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 4vh);left:0;right:0;text-align:center;font:600 11px sans-serif;letter-spacing:.3em;color:var(--pink);opacity:0;transition:opacity 1s;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="txt"></div>
+<div id="core">I love you Jubal</div>
+<div id="cap"></div>
+<div id="again">TAP TO REPLAY</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const L=["Te amo Jubal","Je t’aime Jubal","Ich liebe dich Jubal","Ti amo Jubal","Eu te amo Jubal","Σ’ αγαπώ Τζουμπάλ","Я тебя люблю Джубал","愛してる ジュバル","我爱你 朱巴尔","사랑해 주발","أحبك جوبال","मैं तुमसे प्यार करता हूँ जुबल","Seni seviyorum Jubal","Ik hou van je Jubal","Jag älskar dig Jubal","Jeg elsker deg Jubal","Rakastan sinua Jubal","Szeretlek Jubal","Kocham cię Jubal","Te iubesc Jubal","Я тебе кохаю Джубал","Aku cinta kamu Jubal","Mahal kita Jubal","Anh yêu em Jubal","Ngiyakuthanda Jubal","Ke a go rata Jubal","Nakupenda Jubal","Σε αγαπάω Τζουμπάλ","אני אוהב אותך ג׳ובל","Men seni sevaman Jubal","Ég elska þig Jubal","Të dua Jubal","Volim te Jubal","Tá grá agam duit Jubal","Mo nifẹ rẹ Jubal","Waan ku jecelahay Jubal","ฉันรักคุณ จูบัล","আমি তোমাকে ভালোবাসি জুবাল","دوستت دارم جوبال","நான் உன்னை காதலிக்கிறேன் ஜுபால்"];
+const txt=document.getElementById("txt");
+for(let i=0;i<15;i++){const r=document.createElement("div");r.className="row";
+ const a=[...L].sort(()=>Math.random()-.5).map(s=>`<span>${s}</span>`).join("");
+ r.innerHTML=a+a;r.style.animationDuration=(45+Math.random()*40)+"s";
+ if(i%2)r.style.animationDirection="reverse";r.style.marginLeft=(-Math.random()*300)+"px";txt.appendChild(r)}
+
+const cv=document.getElementById("c"),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);
+function rs(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener("resize",rs);rs();
+const spr=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),
+ r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"#fff");r.addColorStop(.4,"rgba(255,255,255,.5)");r.addColorStop(1,"rgba(255,255,255,0)");
+ g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const mat=()=>new THREE.PointsMaterial({size:.05,map:spr,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+
+/* rose head: each particle has a closed (bud) and open position */
+const N=16000,A=new Float32Array(N*3),B=new Float32Array(N*3),P=new Float32Array(N*3),C=new Float32Array(N*3),S0=new Float32Array(N);
+for(let i=0;i<N;i++){
+ const s=Math.pow(Math.random(),.7)*.95+.05, ph=s*38+Math.random()*.3, rp=1+.1*Math.sin(5*ph*.4+s*14);
+ const th=s*Math.PI*.55, rb=.9;
+ const rho=rb*Math.sin(th)*rp*(1+.05*Math.sin(ph*5)), y=rb*1.35*Math.cos(th)-.1;
+ A[i*3]=rho*Math.cos(ph);A[i*3+1]=y;A[i*3+2]=rho*Math.sin(ph);
+ const ro=2.1*s*(1+.07*Math.sin(ph*5+s*9)), yo=.25-1.1*s*s+.9*Math.pow(s,6)*1.4+.12*Math.sin(ph*5)*s;
+ B[i*3]=ro*Math.cos(ph);B[i*3+1]=yo;B[i*3+2]=ro*Math.sin(ph);
+ const k=.55+.45*s, j=Math.random()*.25;
+ C[i*3]=1;C[i*3+1]=.25+.35*(1-s)+j*.4;C[i*3+2]=.5+.3*(1-s)+j;
+ C[i*3]*=k+.3;C[i*3+1]*=k;C[i*3+2]*=k;S0[i]=Math.random()*6.28}
+const hg=new THREE.BufferGeometry();hg.setAttribute("position",new THREE.BufferAttribute(P,3));hg.setAttribute("color",new THREE.BufferAttribute(C,3));
+const head=new THREE.Points(hg,mat());head.material.size=.055;S.add(head);
+
+/* stem + leaves */
+const G=[],GC=[];
+for(let i=0;i<2500;i++){const t=Math.random(),y=-.15-t*3.3;G.push(.28*Math.sin(t*2.2)+(Math.random()-.5)*.05,y,(Math.random()-.5)*.05);GC.push(.2,.9,.55)}
+[[1,-1.5,.6],[-1,-2.2,.5]].forEach(([d,y0,sz])=>{for(let i=0;i<1800;i++){const u=Math.random(),v=(Math.random()*2-1)*Math.sin(u*Math.PI)*.35*sz;
+ G.push(d*(.3+u*1.5*sz),y0+u*.5*sz*1.2+v*.5-u*u*.2,v*.5);const g=.6+Math.random()*.4;GC.push(.2*g,.95*g,.6*g)}});
+const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.Float32BufferAttribute(G,3));sg.setAttribute("color",new THREE.Float32BufferAttribute(GC,3));
+const stem=new THREE.Points(sg,mat());S.add(stem);
+
+/* stars + dust */
+const T=[];for(let i=0;i<500;i++)T.push((Math.random()-.5)*30,(Math.random()-.5)*22,-4-Math.random()*8);
+const tg=new THREE.BufferGeometry();tg.setAttribute("position",new THREE.Float32BufferAttribute(T,3));
+const stars=new THREE.Points(tg,new THREE.PointsMaterial({size:.12,map:spr,transparent:true,color:0xcfd8ff,depthWrite:false,blending:THREE.AdditiveBlending}));S.add(stars);
+
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const cap=document.getElementById("cap"),core=document.getElementById("core"),again=document.getElementById("again");
+let t0=performance.now();
+addEventListener("pointerdown",()=>{if((performance.now()-t0)/1000>22)t0=performance.now()});
+function frame(now){
+ const t=(now-t0)/1000, b=ss(.8,8,t), dive=ss(8,15,t), tx=ss(12,17,t);
+ const e=1-Math.pow(1-b,3);
+ for(let i=0;i<N*3;i++)P[i]=A[i]+(B[i]-A[i])*e;
+ for(let i=0;i<N;i++)P[i*3+1]+=Math.sin(t*1.5+S0[i])*.012;
+ hg.attributes.position.needsUpdate=true;
+ head.material.opacity=1-.55*tx; head.rotation.y=t*.12;
+ stem.material.opacity=1-dive;
+ const d=7.2-5.1*dive, el=.15+1.2*dive, az=t*.1;
+ cam.position.set(d*Math.cos(el)*Math.sin(az),-.5*(1-dive)+d*Math.sin(el),d*Math.cos(el)*Math.cos(az));
+ cam.lookAt(0,-1.1*(1-dive),0);
+ cap.style.opacity=1-ss(9,11,t);
+ txt.style.opacity=tx; core.style.opacity=ss(14,17,t);
+ core.style.transform=`translateY(-50%) scale(${1+.04*Math.sin(t*2)})`;
+ again.style.opacity=t>22?(.5+.5*Math.sin(t*3)):0;
+ R.render(S,cam);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
